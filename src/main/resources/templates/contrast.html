@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('ColorCheck – Kontrastprüfung')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container">
+    <h1>Kontrastprüfung nach WCAG</h1>
+    <p class="lead">Vorder- und Hintergrundfarbe wählen und das Kontrastverhältnis prüfen.</p>
+
+    <form method="post" th:action="@{/contrast}" th:object="${form}" class="card">
+        <div class="field">
+            <label for="foreground">Vordergrund (Text)</label>
+            <input type="color" id="foreground" th:field="*{foreground}">
+        </div>
+        <div class="field">
+            <label for="background">Hintergrund</label>
+            <input type="color" id="background" th:field="*{background}">
+        </div>
+        <button type="submit">Prüfen</button>
+    </form>
+
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="card" th:if="${result}">
+        <div class="preview"
+             th:style="'color:' + ${form.foreground} + ';background-color:' + ${form.background} + ';'">
+            Beispieltext – 1234567890
+        </div>
+        <p class="ratio">
+            Kontrastverhältnis:
+            <strong th:text="${#numbers.formatDecimal(result.ratio(), 1, 2)} + ' : 1'">0 : 1</strong>
+        </p>
+        <table class="results">
+            <thead>
+            <tr>
+                <th>Kriterium</th>
+                <th>Schwelle</th>
+                <th>Ergebnis</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Normaler Text – AA</td>
+                <td>4,5 : 1</td>
+                <td th:class="${result.aaNormal()} ? 'pass' : 'fail'"
+                    th:text="${result.aaNormal()} ? 'Bestanden' : 'Nicht bestanden'">–</td>
+            </tr>
+            <tr>
+                <td>Großer Text – AA</td>
+                <td>3 : 1</td>
+                <td th:class="${result.aaLarge()} ? 'pass' : 'fail'"
+                    th:text="${result.aaLarge()} ? 'Bestanden' : 'Nicht bestanden'">–</td>
+            </tr>
+            <tr>
+                <td>Normaler Text – AAA</td>
+                <td>7 : 1</td>
+                <td th:class="${result.aaaNormal()} ? 'pass' : 'fail'"
+                    th:text="${result.aaaNormal()} ? 'Bestanden' : 'Nicht bestanden'">–</td>
+            </tr>
+            <tr>
+                <td>Großer Text – AAA</td>
+                <td>4,5 : 1</td>
+                <td th:class="${result.aaaLarge()} ? 'pass' : 'fail'"
+                    th:text="${result.aaaLarge()} ? 'Bestanden' : 'Nicht bestanden'">–</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

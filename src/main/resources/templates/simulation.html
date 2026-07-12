@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('ColorCheck – Farbfehlsichtigkeit')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container">
+    <h1>Simulation von Farbfehlsichtigkeit</h1>
+    <p class="lead">Ein Bild hochladen und sehen, wie es bei den drei Haupttypen wahrgenommen wird.</p>
+
+    <form method="post" th:action="@{/simulation}" enctype="multipart/form-data" class="card">
+        <div class="field">
+            <label for="image">Bild (max. 5 MB)</label>
+            <input type="file" id="image" name="image" accept="image/*">
+        </div>
+        <button type="submit">Simulieren</button>
+    </form>
+
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <section th:if="${result}">
+        <figure class="image-card">
+            <figcaption>Original</figcaption>
+            <img th:src="${result.originalDataUri()}" alt="Original">
+        </figure>
+        <div class="image-grid">
+            <figure class="image-card" th:each="sim : ${result.simulations()}">
+                <figcaption th:text="${sim.label()}">Typ</figcaption>
+                <img th:src="${sim.dataUri()}" th:alt="${sim.label()}" alt="Simulation">
+            </figure>
+        </div>
+    </section>
+</main>
+</body>
+</html>
